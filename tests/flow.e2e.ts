@@ -132,3 +132,14 @@ test('recovers gracefully from invalid stored state', async ({ page }) => {
   await start(page)
   await expect(page.getByRole('heading', { name: 'Speler 1' })).toBeVisible()
 })
+
+test('moves keyboard focus through setup, the rolled instruction and the next turn', async ({ page }) => {
+  await page.goto('./')
+  await physical(page)
+  await page.getByRole('button', { name: 'Start het spel' }).press('Enter')
+  await expect(page.getByRole('heading', { name: 'Speler 1' })).toBeFocused()
+  await page.getByRole('button', { name: '1 oog' }).press('Enter')
+  await expect(page.getByRole('heading', { name: 'Pak een cadeautje' })).toBeFocused()
+  await page.getByRole('button', { name: 'Uitgevoerd' }).press('Enter')
+  await expect(page.getByRole('heading', { name: 'Speler 2' })).toBeFocused()
+})

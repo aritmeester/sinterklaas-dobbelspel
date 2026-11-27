@@ -51,6 +51,7 @@ export function App() {
   const roundLabel = current ? rounds[current.round].name : ''
   const stage = current?.ended ? 'finale' : paused ? 'pause' : action ? 'instruction' : screen
   const focusKey = `${stage}/${current?.round ?? 0}/${current?.turn.player ?? ''}`
+  const previousFocusKey = useRef(focusKey)
 
   const commit = useCallback((next: Saved) => {
     latest.current = next
@@ -91,7 +92,9 @@ export function App() {
 
   useEffect(() => () => clearTimeout(rollTimeout.current), [])
   useEffect(() => {
-    if (focusKey && document.activeElement !== document.body) heading.current?.focus()
+    if (focusKey === previousFocusKey.current) return
+    previousFocusKey.current = focusKey
+    heading.current?.focus()
   }, [focusKey])
 
   const speechText = current?.ended
@@ -315,10 +318,10 @@ export function App() {
               <p>De timer staat stil. Ga verder zodra iedereen klaarzit.</p>
               <button className="primary" onClick={() => apply(togglePause)}>Spel hervatten <Icon name="arrow" /></button>
             </div> : <div className="turn-area">
-              <div className="turn-heading"><p>{current.turn.extra ? 'EXTRA WORP' : 'AAN DE BEURT'}</p><h1 ref={heading} tabIndex={-1}>{player}</h1></div>
+              <div className="turn-heading"><p>{current.turn.extra ? 'EXTRA WORP' : 'AAN DE BEURT'}</p><h1 ref={action ? undefined : heading} tabIndex={-1}>{player}</h1></div>
               {action ? <>
-                <div className="instruction" aria-live="polite"><Die face={current.turn.face} className="result-die" />
-                  <div><span className="result-label">GEGOOID · {current.turn.face}</span><h2>{action.title}</h2><p>{action.instruction}</p></div>
+                <div className="instruction"><Die face={current.turn.face} className="result-die" />
+                  <div><span className="result-label" id="roll-result">GEGOOID · {current.turn.face}</span><h2 ref={heading} tabIndex={-1} aria-describedby="roll-result roll-instruction">{action.title}</h2><p id="roll-instruction">{action.instruction}</p></div>
                 </div>
                 {action.targets && <fieldset className="targets">
                   <legend>{action.targets === 1 ? 'Kies één speler' : 'Kies twee verschillende spelers'}</legend>
