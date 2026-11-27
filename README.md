@@ -39,6 +39,8 @@ Use the localhost preview URL printed by Vite. For a custom host or a phone on t
 - The Vite PWA plugin builds a precached shell with local artwork, styles, icons and JavaScript. New workers wait by default; the update control is available only when there is no unfinished game. The application needs no backend, account, external asset requests or analytics.
 - Original vector artwork lives in `artwork/`. The app ships optimised WebP and PNG derivatives in `public/`. Asset generation is not part of the app build.
 
+The npm override pins the build-only Workbox glob dependency to an audited release. Remove it once Workbox declares a patched range.
+
 ## Validate
 
 ```sh
